@@ -1,16 +1,10 @@
-// Tags (from https://github.com/rfgamaral/ricardoamaral.net/blob/master/src/ssi/google-analytics.html)
-    (function (document, trackingId) {
-        if (navigator.userAgent.indexOf('Google Page Speed Insights' || 'Website Speed Test' ) === -1) {
-            var gtagElement = document.createElement('script');
-            gtagElement.src = 'https://www.googletagmanager.com/gtag/js?id=' + trackingId;
-            gtagElement.async = true;
-            var firstScriptElement = document.scripts[0];
-            firstScriptElement.parentNode.insertBefore(gtagElement, firstScriptElement);
-            window.dataLayer = window.dataLayer || [];
-            function gtag() {
-                dataLayer.push(arguments);
-            }
-            gtag('js', new Date());
-            gtag('config', trackingId);
+// Antics outbound link helper
+(function (document) {
+    window.antics = window.antics || { event: function () {} };
+    document.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (a && a.hostname !== location.hostname) {
+            antics.event('Outbound Link', { url: a.href });
         }
-    }(document, 'UA-109503488-2'));
+    });
+}(document));
