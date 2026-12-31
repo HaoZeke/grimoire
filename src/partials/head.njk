@@ -1,5 +1,5 @@
 <meta charset="utf-8">
-<meta http-equiv="x-ua-compatible" content="ie=edge"> <!-- † -->
+<meta http-equiv="x-ua-compatible" content="ie=edge">
 <meta name="viewport" content="width=device-width">
 <meta name="p:domain_verify" content="9859bae79f23dfe069d1146571083aaf"/>
 
@@ -9,14 +9,26 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/9.12.0/styles/tomorrow-night-eighties.min.css">
 {% endif %}
 
-{% if blurb %}
-<title>{{ title }} - Grimoire</title>
-<meta name="description" content="{{ blurb }}" />
-{% else %}
-<title>Grimoire</title>
-<meta name="description" content="A pseudo magic collection of thoughts and ideas. Mainly focused on code and chemical engineering." />
-{% endif %}
+{% set page_title = (title + " - Grimoire") if blurb else "Grimoire" %}
+{% set page_desc = blurb if blurb else "A pseudo magic collection of thoughts and ideas. Mainly focused on code and chemical engineering." %}
+{% set page_url = canonical if canonical else "https://grimoire.science/" %}
+<title>{{ page_title }}</title>
+<meta name="description" content="{{ page_desc }}" />
+<link rel="canonical" href="{{ page_url }}" />
+<meta property="og:type" content="{{ 'article' if blurb else 'website' }}" />
+<meta property="og:site_name" content="Grimoire" />
+<meta property="og:title" content="{{ page_title }}" />
+<meta property="og:description" content="{{ page_desc }}" />
+<meta property="og:url" content="{{ page_url }}" />
+<meta property="og:image" content="https://grimoire.science/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="Grimoire historical code and chemical engineering archive preview card" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="{{ page_title }}" />
+<meta name="twitter:description" content="{{ page_desc }}" />
+<meta name="twitter:image" content="https://grimoire.science/og-card.png" />
+<meta name="twitter:image:alt" content="Grimoire historical code and chemical engineering archive preview card" />
 
-<!-- Antics analytics -->
 <script defer src="https://antics-api.turtletech.us/antics.js"></script>
 <script>window.antics=window.antics||{event:function(){}};document.addEventListener('click',function(e){var a=e.target.closest('a');if(a&&a.hostname!==location.hostname)antics.event('Outbound Link',{url:a.href})});</script>
