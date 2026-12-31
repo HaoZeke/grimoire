@@ -1,0 +1,14 @@
+# Grimoire notes archive
+
+> Historical Metalsmith blog covering chemical engineering notes, Linux setups, Jupyter workflows, and course syllabi by Rohit Goswami.
+
+This archive preserves articles written between 2016 and 2020 at [grimoire.science](https://grimoire.science/). Newer technical writing moved to [rgoswami.me](https://rgoswami.me/).
+
+## Key routes
+
+- [Homepage](https://grimoire.science/): Archive introduction and chronological collection listing.
+- [Tag index](https://grimoire.science/tag-index/): Topic directory across all collections.
+- [Jupyter workflows](https://grimoire.science/explorations-with-jupyter/): Notes on local JupyterHub and Python environments.
+- [Chemical engineering notes](https://grimoire.science/batch-reactors/): Batch reactors and statistical moments.
+- [Linux and tooling notes](https://grimoire.science/working-with-wayland-and-sway/): Desktop environment notes covering Wayland and Sway.
+- [Source repository](https://github.com/HaoZeke/grimoire): Historical Metalsmith sources and archive metadata script.
