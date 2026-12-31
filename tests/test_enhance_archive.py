@@ -59,6 +59,20 @@ class TestEnhanceArchive(unittest.TestCase):
         self.assertEqual(payload["@type"], "Article")
         self.assertEqual(payload["headline"], "Metalsmith Math")
 
+    def test_article_demotes_extra_body_h1_to_h2(self) -> None:
+        raw = (
+            "<!DOCTYPE html><html><head>"
+            "<title>JGEEBILS - Grimoire</title>"
+            "</head><body>"
+            '<header class="header gridHead headContent"><h1>Grimoire</h1></header>'
+            '<article><h1>JGEEBILS</h1><h1 id="writeup">JGEEBILS Writeup</h1></article>'
+            "</body></html>"
+        )
+        out = enhance_archive.enhance_html(raw, "jgeebils/index.html")
+        self.assertEqual(len(re.findall(r"<h1\b", out)), 1)
+        self.assertIn("<h1>JGEEBILS</h1>", out)
+        self.assertIn('<h2 id="writeup">JGEEBILS Writeup</h2>', out)
+
     def test_enhance_archive_writes_crawler_files_and_preserves_keybase(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

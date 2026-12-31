@@ -33,7 +33,7 @@ _DESC_RE = re.compile(
     re.IGNORECASE,
 )
 _HEAD_CLOSE_RE = re.compile(r"</head>", re.IGNORECASE)
-_H1_RE = re.compile(r"<h1\b[^>]*>.*?</h1>", re.IGNORECASE | re.DOTALL)
+_H1_RE = re.compile(r"<h1\b([^>]*)>(.*?)</h1>", re.IGNORECASE | re.DOTALL)
 _HEADER_H1_RE = re.compile(
     r'(<header\s+class="header gridHead headContent">)\s*<h1>(.*?)</h1>\s*(</header>)',
     re.IGNORECASE | re.DOTALL,
@@ -123,6 +123,18 @@ def enhance_html(content: str, rel_posix: str) -> str:
             content,
             count=1,
         )
+
+    if len(_H1_RE.findall(content)) > 1:
+        seen_h1 = 0
+
+        def _demote_extra_h1(m: re.Match[str]) -> str:
+            nonlocal seen_h1
+            seen_h1 += 1
+            if seen_h1 == 1:
+                return m.group(0)
+            return f"<h2{m.group(1)}>{m.group(2)}</h2>"
+
+        content = _H1_RE.sub(_demote_extra_h1, content)
 
     if _CANONICAL_RE.search(content):
         return content
