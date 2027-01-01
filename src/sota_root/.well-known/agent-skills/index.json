@@ -1,0 +1,12 @@
+{
+  "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
+  "skills": [
+    {
+      "name": "grimoire",
+      "type": "skill-md",
+      "description": "Reference the Grimoire historical archive of Linux, Jupyter, math, and chemical engineering notes by Rohit Goswami.",
+      "url": "/.well-known/agent-skills/grimoire/SKILL.md",
+      "digest": "sha256:e22bc67cb518a56d16eb42111af5510da5219aa412c2b66a7b8a8a0d4815b95b"
+    }
+  ]
+}

@@ -39,6 +39,18 @@ _HEADER_H1_RE = re.compile(
     re.IGNORECASE | re.DOTALL,
 )
 _CANONICAL_RE = re.compile(r'<link\s+rel=["\']canonical["\']', re.IGNORECASE)
+_INLINE_ANTICS_RE = re.compile(
+    r"<script>\s*window\.antics\s*=\s*window\.antics\|\|\{.*?</script>",
+    re.IGNORECASE | re.DOTALL,
+)
+_SOTA_HEAD_TAGS = (
+    '<meta name="color-scheme" content="light">'
+    '<link rel="stylesheet" href="/css/sota-fonts.css">'
+    f'<link rel="alternate" type="text/markdown" title="LLMs Index" href="{SITE_URL}/llms.txt">'
+    f'<link rel="describedby" type="text/markdown" href="{SITE_URL}/llms.txt">'
+    '<link rel="https://agentskills.io/rel/index" type="application/json" href="/.well-known/agent-skills/index.json">'
+    '<script defer src="/js/sota-agent.js"></script>'
+)
 _SITEMAP_NS = "http://www.sitemaps.org/schemas/sitemap/0.9"
 
 
@@ -136,51 +148,63 @@ def enhance_html(content: str, rel_posix: str) -> str:
 
         content = _H1_RE.sub(_demote_extra_h1, content)
 
-    if _CANONICAL_RE.search(content):
-        return content
+    content = _INLINE_ANTICS_RE.sub("", content)
 
     head_match = _HEAD_CLOSE_RE.search(content)
     if not head_match:
         raise ValueError(f"{rel_posix}: missing </head>")
 
-    title_match = _TITLE_RE.search(content)
-    title = _clean_text(title_match.group(1)) if title_match else SITE_NAME
-    desc_match = _DESC_RE.search(content)
-    description = (
-        _clean_text(desc_match.group(1))
-        if desc_match and _clean_text(desc_match.group(1))
-        else DEFAULT_DESCRIPTION
-    )
-    canonical = canonical_url_for(rel_posix)
-    kind = _page_kind(rel_posix)
-    og_type = "article" if kind == "article" else "website"
-    json_ld = _build_json_ld(kind, title, description, canonical)
+    extra_blocks: list[str] = []
+    if 'name="color-scheme"' not in content:
+        extra_blocks.append(_SOTA_HEAD_TAGS)
 
-    esc_title = html_lib.escape(title, quote=True)
-    esc_desc = html_lib.escape(description, quote=True)
-    esc_url = html_lib.escape(canonical, quote=True)
-    esc_img = html_lib.escape(OG_IMAGE_URL, quote=True)
-    esc_alt = html_lib.escape(OG_IMAGE_ALT, quote=True)
+    if not _CANONICAL_RE.search(content):
+        title_match = _TITLE_RE.search(content)
+        title = _clean_text(title_match.group(1)) if title_match else SITE_NAME
+        desc_match = _DESC_RE.search(content)
+        description = (
+            _clean_text(desc_match.group(1))
+            if desc_match and _clean_text(desc_match.group(1))
+            else DEFAULT_DESCRIPTION
+        )
+        canonical = canonical_url_for(rel_posix)
+        kind = _page_kind(rel_posix)
+        og_type = "article" if kind == "article" else "website"
+        json_ld = _build_json_ld(kind, title, description, canonical)
 
-    meta_block = (
-        f'<link rel="canonical" href="{esc_url}">'
-        f'<meta property="og:type" content="{og_type}">'
-        f'<meta property="og:site_name" content="{SITE_NAME}">'
-        f'<meta property="og:title" content="{esc_title}">'
-        f'<meta property="og:description" content="{esc_desc}">'
-        f'<meta property="og:url" content="{esc_url}">'
-        f'<meta property="og:image" content="{esc_img}">'
-        '<meta property="og:image:width" content="1200">'
-        '<meta property="og:image:height" content="630">'
-        f'<meta property="og:image:alt" content="{esc_alt}">'
-        '<meta name="twitter:card" content="summary_large_image">'
-        f'<meta name="twitter:title" content="{esc_title}">'
-        f'<meta name="twitter:description" content="{esc_desc}">'
-        f'<meta name="twitter:image" content="{esc_img}">'
-        f'<meta name="twitter:image:alt" content="{esc_alt}">'
-        f'<script type="application/ld+json">{json_ld}</script>'
+        esc_title = html_lib.escape(title, quote=True)
+        esc_desc = html_lib.escape(description, quote=True)
+        esc_url = html_lib.escape(canonical, quote=True)
+        esc_img = html_lib.escape(OG_IMAGE_URL, quote=True)
+        esc_alt = html_lib.escape(OG_IMAGE_ALT, quote=True)
+
+        extra_blocks.append(
+            f'<link rel="canonical" href="{esc_url}">'
+            f'<meta property="og:type" content="{og_type}">'
+            f'<meta property="og:site_name" content="{SITE_NAME}">'
+            f'<meta property="og:title" content="{esc_title}">'
+            f'<meta property="og:description" content="{esc_desc}">'
+            f'<meta property="og:url" content="{esc_url}">'
+            f'<meta property="og:image" content="{esc_img}">'
+            '<meta property="og:image:width" content="1200">'
+            '<meta property="og:image:height" content="630">'
+            f'<meta property="og:image:alt" content="{esc_alt}">'
+            '<meta name="twitter:card" content="summary_large_image">'
+            f'<meta name="twitter:title" content="{esc_title}">'
+            f'<meta name="twitter:description" content="{esc_desc}">'
+            f'<meta name="twitter:image" content="{esc_img}">'
+            f'<meta name="twitter:image:alt" content="{esc_alt}">'
+            f'<script type="application/ld+json">{json_ld}</script>'
+        )
+
+    if not extra_blocks:
+        return content
+
+    return (
+        content[: head_match.start()]
+        + "".join(extra_blocks)
+        + content[head_match.start() :]
     )
-    return content[: head_match.start()] + meta_block + content[head_match.start() :]
 
 
 def write_sitemap(archive_dir: Path) -> list[str]:
@@ -221,6 +245,13 @@ def enhance_archive(
         shutil.copy2(manifest_path, archive_dir / "llms.txt")
     if og_path.is_file():
         shutil.copy2(og_path, archive_dir / "og-card.png")
+    sota_root = ROOT / "src" / "sota_root"
+    if sota_root.is_dir():
+        for src in sorted(sota_root.rglob("*")):
+            if src.is_file():
+                dst = archive_dir / src.relative_to(sota_root)
+                dst.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, dst)
     return {"html_files": html_count, "sitemap_urls": len(urls)}
 
 
