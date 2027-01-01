@@ -109,6 +109,30 @@ class TestEnhanceArchive(unittest.TestCase):
             self.assertNotIn("index.html</loc>", sitemap)
             self.assertTrue((root / "llms.txt").is_file())
             self.assertTrue((root / "og-card.png").is_file())
+            self.assertTrue((root / "_headers").is_file())
+            self.assertTrue((root / ".well-known" / "security.txt").is_file())
+            self.assertTrue(
+                (root / ".well-known" / "agent-skills" / "index.json").is_file()
+            )
+            self.assertTrue((root / "js" / "sota-agent.js").is_file())
+            self.assertTrue((root / "css" / "sota-fonts.css").is_file())
+            rendered_index = (root / "index.html").read_text(encoding="utf-8")
+            self.assertIn('name="color-scheme" content="light"', rendered_index)
+            self.assertIn('src="/js/sota-agent.js"', rendered_index)
+            self.assertIn('rel="https://agentskills.io/rel/index"', rendered_index)
+
+    def test_inline_antics_script_removed_for_strict_csp(self) -> None:
+        raw = (
+            "<!DOCTYPE html><html lang=\"en\"><head><title>Grimoire</title>"
+            '<script defer src="https://antics-api.turtletech.us/antics.js"></script>'
+            "<script>window.antics=window.antics||{event:function(){}};</script>"
+            '<link rel="canonical" href="https://grimoire.science/">'
+            "</head><body><h1>Grimoire</h1></body></html>"
+        )
+        out = enhance_archive.enhance_html(raw, "index.html")
+        self.assertNotIn("window.antics=window.antics", out)
+        self.assertIn('src="/js/sota-agent.js"', out)
+        self.assertEqual(out, enhance_archive.enhance_html(out, "index.html"))
 
 
 if __name__ == "__main__":
